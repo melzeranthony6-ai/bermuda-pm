@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bermuda PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --sidebar-bg:#1a1333;
+  --sidebar-hover:#2a1f4a;
+  --sidebar-active:#7c3aed;
+  --sidebar-text:#c4b5fd;
+  --sidebar-muted:#7c6fa0;
+  --sidebar-width:240px;
+  --header-bg:#ffffff;
+  --content-bg:#f8f7ff;
+  --card-bg:#ffffff;
+  --border:#e5e3f0;
+  --text-primary:#1a1333;
+  --text-secondary:#6b7280;
+  --text-muted:#9ca3af;
+  --purple:#7c3aed;
+  --purple-light:#ede9fe;
+  --purple-mid:#a78bfa;
+  --green:#10b981;
+  --green-light:#d1fae5;
+  --red:#ef4444;
+  --red-light:#fee2e2;
+  --orange:#f59e0b;
+  --orange-light:#fef3c7;
+  --blue:#3b82f6;
+  --blue-light:#dbeafe;
+  --gray:#6b7280;
+  --gray-light:#f3f4f6;
+  --radius:8px;
+  --radius-lg:12px;
+}
+body{font-family:'Geist',sans-serif;background:var(--content-bg);color:var(--text-primary);display:flex;height:100vh;overflow:hidden;font-size:14px;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-width);background:var(--sidebar-bg);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;overflow-x:hidden;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-track{background:transparent;}
+.sidebar::-webkit-scrollbar-thumb{background:#3d2d6e;border-radius:4px;}
+.sidebar-logo{padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #2a1f4a;}
+.logo-mark{width:32px;height:32px;background:var(--purple);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:#fff;flex-shrink:0;}
+.logo-text{font-size:15px;font-weight:600;color:#fff;}
+.logo-sub{font-size:10px;color:var(--sidebar-muted);letter-spacing:1px;text-transform:uppercase;}
+.sidebar-section{padding:8px 0;}
+.sidebar-label{font-size:10px;font-weight:600;color:var(--sidebar-muted);letter-spacing:1px;text-transform:uppercase;padding:8px 16px 4px;}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:7px 16px;color:var(--sidebar-text);cursor:pointer;border-radius:0;transition:background 0.15s;font-size:13px;position:relative;}
+.sidebar-item:hover{background:var(--sidebar-hover);}
+.sidebar-item.active{background:var(--sidebar-active);color:#fff;}
+.sidebar-item svg{width:16px;height:16px;flex-shrink:0;opacity:0.8;}
+.sidebar-item.active svg{opacity:1;}
+.sidebar-badge{margin-left:auto;background:#3d2d6e;color:var(--sidebar-muted);font-size:10px;padding:2px 6px;border-radius:10px;}
+.sidebar-item.active .sidebar-badge{background:rgba(255,255,255,0.2);color:#fff;}
+.workspace-header{padding:8px 16px;display:flex;align-items:center;justify-content:space-between;}
+.workspace-pill{display:flex;align-items:center;gap:6px;background:#2a1f4a;border-radius:6px;padding:6px 10px;cursor:pointer;flex:1;}
+.workspace-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.workspace-name{font-size:12px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-add{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--sidebar-muted);cursor:pointer;margin-left:4px;}
+.ws-add:hover{background:#2a1f4a;color:var(--sidebar-text);}
+.project-item{display:flex;align-items:center;gap:8px;padding:6px 16px 6px 28px;color:var(--sidebar-text);cursor:pointer;font-size:12px;transition:background 0.15s;}
+.project-item:hover{background:var(--sidebar-hover);}
+.project-item.active{color:#fff;}
+.project-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.sidebar-divider{height:1px;background:#2a1f4a;margin:8px 0;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* HEADER */
+.header{background:var(--header-bg);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.breadcrumb{display:flex;align-items:center;gap:6px;color:var(--text-secondary);font-size:13px;}
+.breadcrumb-sep{color:var(--text-muted);}
+.breadcrumb-current{color:var(--text-primary);font-weight:500;}
+.header-spacer{flex:1;}
+.header-actions{display:flex;align-items:center;gap:8px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all 0.15s;font-family:'Geist',sans-serif;}
+.btn-primary{background:var(--purple);color:#fff;border-color:var(--purple);}
+.btn-primary:hover{background:#6d28d9;}
+.btn-ghost{background:transparent;color:var(--text-secondary);border-color:var(--border);}
+.btn-ghost:hover{background:var(--gray-light);}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--gray-light);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;width:220px;}
+.search-bar input{background:transparent;border:none;outline:none;font-size:13px;color:var(--text-primary);width:100%;font-family:'Geist',sans-serif;}
+.search-bar input::placeholder{color:var(--text-muted);}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;}
+
+/* TOOLBAR */
+.toolbar{background:var(--header-bg);border-bottom:1px solid var(--border);padding:0 24px;height:44px;display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.view-tab{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--radius);font-size:13px;color:var(--text-secondary);cursor:pointer;transition:all 0.15s;}
+.view-tab:hover{background:var(--gray-light);}
+.view-tab.active{background:var(--purple-light);color:var(--purple);font-weight:500;}
+.view-tab svg{width:14px;height:14px;}
+.toolbar-sep{width:1px;height:20px;background:var(--border);margin:0 8px;}
+.filter-btn{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--radius);font-size:12px;color:var(--text-secondary);cursor:pointer;transition:background 0.15s;border:1px solid var(--border);}
+.filter-btn:hover{background:var(--gray-light);}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:24px;}
+.content::-webkit-scrollbar{width:6px;}
+.content::-webkit-scrollbar-track{background:transparent;}
+.content::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:4px;}
+
+/* DASHBOARD */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;}
+.stat-label{font-size:12px;color:var(--text-secondary);font-weight:500;margin-bottom:8px;}
+.stat-value{font-size:28px;font-weight:600;color:var(--text-primary);margin-bottom:4px;}
+.stat-meta{font-size:12px;color:var(--text-muted);}
+.stat-meta span{font-weight:500;}
+.stat-meta .up{color:var(--green);}
+.stat-meta .down{color:var(--red);}
+
+/* KANBAN */
+.kanban-board{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;}
+.kanban-board::-webkit-scrollbar{height:6px;}
+.kanban-board::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:4px;}
+.kanban-col{min-width:280px;max-width:280px;display:flex;flex-direction:column;gap:0;}
+.col-header{display:flex;align-items:center;gap:8px;padding:0 0 12px;font-size:13px;font-weight:600;}
+.col-dot{width:10px;height:10px;border-radius:50%;}
+.col-count{margin-left:auto;background:var(--gray-light);color:var(--text-secondary);font-size:11px;padding:2px 7px;border-radius:10px;font-weight:500;}
+.col-body{display:flex;flex-direction:column;gap:10px;}
+.task-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;cursor:pointer;transition:all 0.15s;position:relative;}
+.task-card:hover{border-color:var(--purple-mid);box-shadow:0 2px 8px rgba(124,58,237,0.08);}
+.task-title{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:10px;line-height:1.4;}
+.task-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.tag{display:inline-flex;align-items:center;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;}
+.tag-purple{background:var(--purple-light);color:var(--purple);}
+.tag-green{background:var(--green-light);color:#059669;}
+.tag-red{background:var(--red-light);color:#dc2626;}
+.tag-orange{background:var(--orange-light);color:#d97706;}
+.tag-blue{background:var(--blue-light);color:#2563eb;}
+.tag-gray{background:var(--gray-light);color:var(--text-secondary);}
+.task-assignee{margin-left:auto;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff;flex-shrink:0;}
+.task-due{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:3px;}
+.task-due svg{width:11px;height:11px;}
+.task-due.overdue{color:var(--red);}
+.col-add{display:flex;align-items:center;gap:6px;padding:10px 4px;color:var(--text-muted);font-size:12px;cursor:pointer;border-radius:var(--radius);transition:background 0.15s;margin-top:6px;}
+.col-add:hover{background:var(--gray-light);color:var(--text-secondary);}
+
+/* LIST VIEW */
+.list-view{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.list-header{display:grid;grid-template-columns:1fr 100px 120px 100px 80px;gap:8px;padding:10px 16px;background:var(--gray-light);border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;}
+.list-row{display:grid;grid-template-columns:1fr 100px 120px 100px 80px;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);align-items:center;cursor:pointer;transition:background 0.15s;}
+.list-row:last-child{border-bottom:none;}
+.list-row:hover{background:#faf9ff;}
+.list-task-name{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;}
+.list-checkbox{width:16px;height:16px;border:2px solid var(--border);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;}
+.list-checkbox.checked{background:var(--green);border-color:var(--green);}
+.list-checkbox.checked::after{content:'';width:8px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px);display:block;}
+.priority-dot{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);}
+.p-dot{width:8px;height:8px;border-radius:50%;}
+
+/* SECTION TITLE */
+.section-title{font-size:16px;font-weight:600;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.section-sub{font-size:13px;color:var(--text-muted);font-weight:400;margin-left:8px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity 0.2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--card-bg);border-radius:var(--radius-lg);width:480px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.15);}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:18px;padding:4px;line-height:1;}
+.modal-close:hover{color:var(--text-primary);}
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'Geist',sans-serif;outline:none;color:var(--text-primary);transition:border 0.15s;}
+.form-input:focus{border-color:var(--purple);}
+.form-select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:'Geist',sans-serif;outline:none;color:var(--text-primary);background:var(--card-bg);cursor:pointer;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;}
+
+/* NOTIFICATION */
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1333;color:#fff;padding:12px 20px;border-radius:var(--radius-lg);font-size:13px;font-weight:500;z-index:2000;transform:translateY(80px);opacity:0;transition:all 0.3s;display:flex;align-items:center;gap:8px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast-icon{width:18px;height:18px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* DASHBOARD WIDGETS */
+.widgets-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;}
+.widget{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;}
+.widget-title{font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.5px;}
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.activity-text{font-size:12px;color:var(--text-secondary);line-height:1.5;}
+.activity-text strong{color:var(--text-primary);font-weight:500;}
+.activity-time{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.progress-item{margin-bottom:14px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;}
+.progress-bar{height:6px;background:var(--gray-light);border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:10px;transition:width 0.5s;}
+
+svg.icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">B</div>
+    <div>
+      <div class="logo-text">Bermuda PM</div>
+      <div class="logo-sub">Workspace</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-item active" onclick="showView('dashboard')">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="sidebar-item" onclick="showView('inbox')">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+      Inbox
+      <span class="sidebar-badge">3</span>
+    </div>
+    <div class="sidebar-item" onclick="showView('my-tasks')">
+      <svg class="icon" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      My Tasks
+    </div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Workspaces</div>
+
+    <div class="workspace-header">
+      <div class="workspace-pill" onclick="toggleWorkspace('acme')">
+        <div class="workspace-dot" style="background:#7c3aed"></div>
+        <div class="workspace-name">Acme Corp</div>
+        <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;margin-left:auto;color:#7c6fa0"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="ws-add" onclick="openNewWorkspaceModal()">
+        <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+    </div>
+
+    <div id="workspace-acme">
+      <div class="project-item active" onclick="selectProject('website-redesign')">
+        <div class="project-dot" style="background:#7c3aed"></div>
+        Website Redesign
+      </div>
+      <div class="project-item" onclick="selectProject('mobile-app')">
+        <div class="project-dot" style="background:#3b82f6"></div>
+        Mobile App
+      </div>
+      <div class="project-item" onclick="selectProject('marketing-q2')">
+        <div class="project-dot" style="background:#10b981"></div>
+        Marketing Q2
+      </div>
+      <div class="project-item" onclick="selectProject('backend-api')">
+        <div class="project-dot" style="background:#f59e0b"></div>
+        Backend API
+      </div>
+    </div>
+
+    <div class="workspace-header" style="margin-top:8px;">
+      <div class="workspace-pill" onclick="toggleWorkspace('startup')">
+        <div class="workspace-dot" style="background:#10b981"></div>
+        <div class="workspace-name">Startup Labs</div>
+        <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;margin-left:auto;color:#7c6fa0"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div id="workspace-startup" style="display:none;">
+      <div class="project-item" onclick="selectProject('product-launch')">
+        <div class="project-dot" style="background:#ef4444"></div>
+        Product Launch
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-item" onclick="openNewProjectModal()">
+      <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Project
+    </div>
+    <div class="sidebar-item" onclick="showView('settings')">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      Settings
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="breadcrumb">
+      <span>Acme Corp</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current" id="breadcrumb-current">Dashboard</span>
+    </div>
+    <div class="header-spacer"></div>
+    <div class="header-actions">
+      <div class="search-bar">
+        <svg class="icon" viewBox="0 0 24 24" style="color:#9ca3af;flex-shrink:0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search tasks...">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNewTaskModal()">
+        <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Task
+      </button>
+      <div class="avatar">TM</div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR (hidden on dashboard) -->
+  <div class="toolbar" id="toolbar" style="display:none">
+    <div class="view-tab active" id="tab-board" onclick="switchTab('board')">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18"/><rect x="14" y="3" width="7" height="10"/></svg>
+      Board
+    </div>
+    <div class="view-tab" id="tab-list" onclick="switchTab('list')">
+      <svg class="icon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      List
+    </div>
+    <div class="toolbar-sep"></div>
+    <div class="filter-btn">
+      <svg class="icon" viewBox="0 0 24 24" style="width:13px;height:13px"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      Filter
+    </div>
+    <div class="filter-btn">
+      <svg class="icon" viewBox="0 0 24 24" style="width:13px;height:13px"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      Group by
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="content-area">
+    <!-- Injected by JS -->
+  </div>
+</div>
+
+<!-- NEW TASK MODAL -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <div class="modal-title">
+      Create New Task
+      <button class="modal-close" onclick="closeModal('task-modal')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Task Name</label>
+      <input type="text" class="form-input" id="new-task-name" placeholder="Enter task name...">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="new-task-status">
+          <option value="todo">To Do</option>
+          <option value="inprogress">In Progress</option>
+          <option value="review">In Review</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="form-select" id="new-task-priority">
+          <option value="urgent">🔴 Urgent</option>
+          <option value="high">🟠 High</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="low">🔵 Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Assignee</label>
+        <select class="form-select" id="new-task-assignee">
+          <option>Tony M.</option>
+          <option>Sarah K.</option>
+          <option>James R.</option>
+          <option>Unassigned</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input type="date" class="form-input" id="new-task-due">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-input" id="new-task-desc" rows="3" placeholder="Add a description..." style="resize:vertical"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('task-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createTask()">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal">
+    <div class="modal-title">
+      New Project
+      <button class="modal-close" onclick="closeModal('project-modal')">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Project Name</label>
+      <input type="text" class="form-input" id="new-project-name" placeholder="Enter project name...">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Workspace</label>
+        <select class="form-select">
+          <option>Acme Corp</option>
+          <option>Startup Labs</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Color</label>
+        <select class="form-select" id="new-project-color">
+          <option value="#7c3aed">Purple</option>
+          <option value="#3b82f6">Blue</option>
+          <option value="#10b981">Green</option>
+          <option value="#f59e0b">Amber</option>
+          <option value="#ef4444">Red</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('project-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createProject()">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon">
+    <svg style="width:10px;height:10px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <span id="toast-msg">Task created!</span>
+</div>
+
+<script>
+const colors = {urgent:'#ef4444',high:'#f59e0b',medium:'#3b82f6',low:'#6b7280'};
+const priorityLabels = {urgent:'Urgent',high:'High',medium:'Medium',low:'Low'};
+const priorityTagClass = {urgent:'tag-red',high:'tag-orange',medium:'tag-blue',low:'tag-gray'};
+const assigneeColors = {'Tony M.':'#7c3aed','Sarah K.':'#10b981','James R.':'#3b82f6','Unassigned':'#9ca3af'};
+const assigneeInitials = {'Tony M.':'TM','Sarah K.':'SK','James R.':'JR','Unassigned':'?'};
+
+let currentView = 'dashboard';
+let currentTab = 'board';
+let currentProject = 'website-redesign';
+
+const tasks = {
+  'website-redesign': [
+    {id:1,title:'Design new homepage hero section',status:'todo',priority:'high',assignee:'Sarah K.',due:'2026-06-10',tags:['Design']},
+    {id:2,title:'Set up component library in Figma',status:'todo',priority:'medium',assignee:'Tony M.',due:'2026-06-12',tags:['Design']},
+    {id:3,title:'Build responsive navigation',status:'inprogress',priority:'urgent',assignee:'James R.',due:'2026-06-05',tags:['Dev']},
+    {id:4,title:'Integrate CMS for blog posts',status:'inprogress',priority:'high',assignee:'Tony M.',due:'2026-06-08',tags:['Dev','CMS']},
+    {id:5,title:'Write SEO meta descriptions',status:'review',priority:'medium',assignee:'Sarah K.',due:'2026-06-07',tags:['SEO']},
+    {id:6,title:'Optimize image assets',status:'review',priority:'low',assignee:'James R.',due:'2026-06-09',tags:['Perf']},
+    {id:7,title:'Launch to production',status:'done',priority:'urgent',assignee:'Tony M.',due:'2026-06-01',tags:['Deploy']},
+    {id:8,title:'Setup analytics tracking',status:'done',priority:'medium',assignee:'Sarah K.',due:'2026-06-02',tags:['Analytics']},
+  ],
+  'mobile-app': [
+    {id:9,title:'Design onboarding screens',status:'todo',priority:'high',assignee:'Sarah K.',due:'2026-06-15',tags:['Design']},
+    {id:10,title:'Build auth flow',status:'inprogress',priority:'urgent',assignee:'James R.',due:'2026-06-10',tags:['Dev']},
+    {id:11,title:'API integration',status:'done',priority:'high',assignee:'Tony M.',due:'2026-06-03',tags:['Dev','API']},
+  ],
+  'marketing-q2': [
+    {id:12,title:'Launch email campaign',status:'inprogress',priority:'high',assignee:'Sarah K.',due:'2026-06-08',tags:['Email']},
+    {id:13,title:'Social media calendar',status:'todo',priority:'medium',assignee:'Tony M.',due:'2026-06-20',tags:['Social']},
+  ],
+  'backend-api': [
+    {id:14,title:'Build REST endpoints',status:'inprogress',priority:'urgent',assignee:'James R.',due:'2026-06-06',tags:['Dev']},
+    {id:15,title:'Write API docs',status:'todo',priority:'low',assignee:'Tony M.',due:'2026-06-18',tags:['Docs']},
+  ]
+};
+
+const columns = [
+  {id:'todo',label:'To Do',color:'#6b7280'},
+  {id:'inprogress',label:'In Progress',color:'#3b82f6'},
+  {id:'review',label:'In Review',color:'#f59e0b'},
+  {id:'done',label:'Done',color:'#10b981'},
+];
+
+function showView(view) {
+  currentView = view;
+  const toolbar = document.getElementById('toolbar');
+  const breadcrumb = document.getElementById('breadcrumb-current');
+  document.querySelectorAll('.sidebar-item').forEach(el=>el.classList.remove('active'));
+  event && event.currentTarget && event.currentTarget.classList && event.currentTarget.classList.add('active');
+
+  if (view === 'dashboard') {
+    toolbar.style.display = 'none';
+    breadcrumb.textContent = 'Dashboard';
+    renderDashboard();
+  } else if (view === 'inbox') {
+    toolbar.style.display = 'none';
+    breadcrumb.textContent = 'Inbox';
+    renderSimple('Inbox','No new notifications.');
+  } else if (view === 'my-tasks') {
+    toolbar.style.display = 'flex';
+    breadcrumb.textContent = 'My Tasks';
+    currentProject = null;
+    renderBoard(getAllMyTasks());
+  } else if (view === 'settings') {
+    toolbar.style.display = 'none';
+    breadcrumb.textContent = 'Settings';
+    renderSimple('Settings','Settings panel coming soon.');
+  }
+}
+
+function selectProject(id) {
+  currentProject = id;
+  currentView = 'project';
+  const names = {'website-redesign':'Website Redesign','mobile-app':'Mobile App','marketing-q2':'Marketing Q2','backend-api':'Backend API','product-launch':'Product Launch'};
+  document.getElementById('breadcrumb-current').textContent = names[id] || id;
+  document.getElementById('toolbar').style.display = 'flex';
+  document.querySelectorAll('.project-item').forEach(el=>el.classList.remove('active'));
+  event && event.currentTarget && event.currentTarget.classList && event.currentTarget.classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(el=>el.classList.remove('active'));
+  if (currentTab === 'board') renderBoard(tasks[id] || []);
+  else renderList(tasks[id] || []);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.view-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  const t = currentProject ? (tasks[currentProject]||[]) : getAllMyTasks();
+  if (tab === 'board') renderBoard(t);
+  else renderList(t);
+}
+
+function getAllMyTasks() {
+  return Object.values(tasks).flat().filter(t=>t.assignee==='Tony M.');
+}
+
+function renderDashboard() {
+  const allTasks = Object.values(tasks).flat();
+  const total = allTasks.length;
+  const done = allTasks.filter(t=>t.status==='done').length;
+  const inprog = allTasks.filter(t=>t.status==='inprogress').length;
+  const overdue = allTasks.filter(t=>t.due && new Date(t.due)<new Date() && t.status!=='done').length;
+
+  const projects = [
+    {name:'Website Redesign',color:'#7c3aed',tasks:tasks['website-redesign']},
+    {name:'Mobile App',color:'#3b82f6',tasks:tasks['mobile-app']},
+    {name:'Marketing Q2',color:'#10b981',tasks:tasks['marketing-q2']},
+    {name:'Backend API',color:'#f59e0b',tasks:tasks['backend-api']},
+  ];
+
+  let progressHTML = projects.map(p=>{
+    const d = p.tasks.filter(t=>t.status==='done').length;
+    const pct = p.tasks.length ? Math.round((d/p.tasks.length)*100) : 0;
+    return `<div class="progress-item">
+      <div class="progress-label">
+        <span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:${p.color};display:inline-block"></span>${p.name}</span>
+        <span style="font-size:12px;color:var(--text-muted)">${d}/${p.tasks.length}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${p.color}"></div></div>
+    </div>`;
+  }).join('');
+
+  const recent = Object.values(tasks).flat().slice(0,5);
+  let activityHTML = recent.map(t=>`
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${colors[t.priority]}"></div>
+      <div>
+        <div class="activity-text"><strong>${t.assignee}</strong> updated <strong>${t.title}</strong></div>
+        <div class="activity-time">Today</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-value">${total}</div>
+        <div class="stat-meta"><span class="up">↑ 12%</span> this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" style="color:var(--green)">${done}</div>
+        <div class="stat-meta">${Math.round((done/total)*100)}% completion rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value" style="color:var(--blue)">${inprog}</div>
+        <div class="stat-meta">Across all projects</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Overdue</div>
+        <div class="stat-value" style="color:var(--red)">${overdue}</div>
+        <div class="stat-meta"><span class="down">${overdue > 0 ? 'Needs attention' : 'All on track'}</span></div>
+      </div>
+    </div>
+    <div class="widgets-grid">
+      <div class="widget">
+        <div class="widget-title">Project Progress</div>
+        ${progressHTML}
+      </div>
+      <div class="widget">
+        <div class="widget-title">Recent Activity</div>
+        ${activityHTML}
+      </div>
+    </div>`;
+}
+
+function renderBoard(taskList) {
+  let html = '<div class="kanban-board">';
+  columns.forEach(col => {
+    const colTasks = taskList.filter(t=>t.status===col.id);
+    html += `<div class="kanban-col">
+      <div class="col-header">
+        <div class="col-dot" style="background:${col.color}"></div>
+        ${col.label}
+        <span class="col-count">${colTasks.length}</span>
+      </div>
+      <div class="col-body">`;
+    colTasks.forEach(t => {
+      const isOverdue = t.due && new Date(t.due)<new Date() && t.status!=='done';
+      html += `<div class="task-card" onclick="openTaskDetail(${t.id})">
+        <div class="task-title">${t.title}</div>
+        <div class="task-meta">
+          <span class="tag ${priorityTagClass[t.priority]}">${priorityLabels[t.priority]}</span>
+          ${t.tags.map(tag=>`<span class="tag tag-purple">${tag}</span>`).join('')}
+          ${t.due ? `<span class="task-due ${isOverdue?'overdue':''}">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            ${formatDate(t.due)}
+          </span>` : ''}
+          <div class="task-assignee" style="background:${assigneeColors[t.assignee]||'#6b7280'}">${(assigneeInitials[t.assignee]||'?')}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>
+      <div class="col-add" onclick="openNewTaskModal('${col.id}')">
+        <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add task
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('content-area').innerHTML = html;
+}
+
+function renderList(taskList) {
+  let rows = taskList.map(t => {
+    const isOverdue = t.due && new Date(t.due)<new Date() && t.status!=='done';
+    const statusColors = {todo:'#6b7280',inprogress:'#3b82f6',review:'#f59e0b',done:'#10b981'};
+    const statusLabels = {todo:'To Do',inprogress:'In Progress',review:'In Review',done:'Done'};
+    return `<div class="list-row">
+      <div class="list-task-name">
+        <div class="list-checkbox ${t.status==='done'?'checked':''}" onclick="toggleDone(${t.id})"></div>
+        ${t.title}
+      </div>
+      <div><span class="tag" style="background:${statusColors[t.status]}20;color:${statusColors[t.status]};font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500">${statusLabels[t.status]}</span></div>
+      <div>
+        <div class="priority-dot">
+          <div class="p-dot" style="background:${colors[t.priority]}"></div>
+          ${priorityLabels[t.priority]}
+        </div>
+      </div>
+      <div style="font-size:12px;color:${isOverdue?'var(--red)':'var(--text-secondary)'}">${t.due ? formatDate(t.due) : '—'}</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="task-assignee" style="background:${assigneeColors[t.assignee]||'#9ca3af'};width:24px;height:24px;font-size:10px">${assigneeInitials[t.assignee]||'?'}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="list-view">
+      <div class="list-header">
+        <div>Task Name</div>
+        <div>Status</div>
+        <div>Priority</div>
+        <div>Due Date</div>
+        <div>Assignee</div>
+      </div>
+      ${rows}
+    </div>`;
+}
+
+function renderSimple(title, msg) {
+  document.getElementById('content-area').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:center;height:300px;flex-direction:column;gap:12px">
+      <div style="font-size:18px;font-weight:600;color:var(--text-primary)">${title}</div>
+      <div style="font-size:14px;color:var(--text-muted)">${msg}</div>
+    </div>`;
+}
+
+function openTaskDetail(id) {}
+
+function toggleDone(id) {
+  const task = Object.values(tasks).flat().find(t=>t.id===id);
+  if (!task) return;
+  task.status = task.status === 'done' ? 'todo' : 'done';
+  const t = currentProject ? (tasks[currentProject]||[]) : getAllMyTasks();
+  renderList(t);
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  const date = new Date(d);
+  return date.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+function openNewTaskModal(status) {
+  if (status) document.getElementById('new-task-status').value = status;
+  document.getElementById('task-modal').classList.add('open');
+}
+
+function openNewProjectModal() {
+  document.getElementById('project-modal').classList.add('open');
+}
+
+function openNewWorkspaceModal() {
+  showToast('Workspace creation coming soon!');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function createTask() {
+  const name = document.getElementById('new-task-name').value.trim();
+  if (!name) { document.getElementById('new-task-name').focus(); return; }
+  const status = document.getElementById('new-task-status').value;
+  const priority = document.getElementById('new-task-priority').value;
+  const assignee = document.getElementById('new-task-assignee').value;
+  const due = document.getElementById('new-task-due').value;
+  const proj = currentProject || 'website-redesign';
+  if (!tasks[proj]) tasks[proj] = [];
+  const newTask = {id: Date.now(), title: name, status, priority, assignee, due, tags:[]};
+  tasks[proj].push(newTask);
+  closeModal('task-modal');
+  document.getElementById('new-task-name').value = '';
+  showToast('Task created successfully!');
+  if (currentTab === 'board') renderBoard(tasks[proj]);
+  else renderList(tasks[proj]);
+}
+
+function createProject() {
+  const name = document.getElementById('new-project-name').value.trim();
+  if (!name) { document.getElementById('new-project-name').focus(); return; }
+  const color = document.getElementById('new-project-color').value;
+  const id = name.toLowerCase().replace(/\s+/g,'-');
+  tasks[id] = [];
+  const sidebar = document.getElementById('workspace-acme');
+  const item = document.createElement('div');
+  item.className = 'project-item';
+  item.innerHTML = `<div class="project-dot" style="background:${color}"></div>${name}`;
+  item.onclick = () => selectProject(id);
+  sidebar.appendChild(item);
+  closeModal('project-modal');
+  document.getElementById('new-project-name').value = '';
+  showToast('Project created!');
+}
+
+function toggleWorkspace(id) {
+  const el = document.getElementById('workspace-'+id);
+  if (el) el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+renderDashboard();
+</script>
+</body>
+</html>
